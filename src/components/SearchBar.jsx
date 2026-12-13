@@ -58,7 +58,7 @@ const SearchBar = ({ onSearch }) => {
             "No matching cities found. Please try a different search term."
           );
         }
-      } catch (err) {
+      } catch {
         setError("Failed to fetch suggestions - please try again");
       } finally {
         setLoading(false);
