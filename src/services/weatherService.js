@@ -1,19 +1,17 @@
 import axios from 'axios';
 
-// API configuration for OpenWeatherMap
-const API_KEY = import.meta.env.VITE_WEATHER_API_KEY;
-const BASE_URL = 'https://api.openweathermap.org/data/2.5';
+// OpenWeatherMap is called through the /api/weather proxy (api/weather.js on
+// Vercel, a Vite dev-server proxy locally) so the API key is never shipped to
+// the browser.
+const PROXY_URL = '/api/weather';
 
 const weatherService = {
-    // Check if API key is configured in environment variables
-    isApiKeyAvailable: () => !!API_KEY,
-
     // Fetch current weather data for a specific city
     getCurrentWeather: async (city) => {
         try {
-            const response = await axios.get(
-                `${BASE_URL}/weather?q=${city}&appid=${API_KEY}&units=metric`
-            );
+            const response = await axios.get(PROXY_URL, {
+                params: { endpoint: 'weather', q: city }
+            });
             return response.data;
         } catch (error) {
             // Handle network errors
@@ -25,7 +23,7 @@ const weatherService = {
             if (error.response.status === 404) {
                 throw new Error('City not found. Please try another location.');
             } else if (error.response.status === 401) {
-                throw new Error('Invalid API key. Please check your OpenWeatherMap API key.');
+                throw new Error('Weather service is not configured correctly. Please try again later.');
             }
 
             throw new Error('Failed to fetch weather data. Please try again.');
@@ -35,9 +33,9 @@ const weatherService = {
     // Fetch current weather data using geographic coordinates
     getCurrentWeatherByCoords: async (lat, lon) => {
         try {
-            const response = await axios.get(
-                `${BASE_URL}/weather?lat=${lat}&lon=${lon}&appid=${API_KEY}&units=metric`
-            );
+            const response = await axios.get(PROXY_URL, {
+                params: { endpoint: 'weather', lat, lon }
+            });
             return response.data;
         } catch (error) {
             if (!error.response) {
@@ -51,9 +49,9 @@ const weatherService = {
     // Fetch 5-day forecast data for a specific city
     getForecast: async (city) => {
         try {
-            const response = await axios.get(
-                `${BASE_URL}/forecast?q=${city}&appid=${API_KEY}&units=metric`
-            );
+            const response = await axios.get(PROXY_URL, {
+                params: { endpoint: 'forecast', q: city }
+            });
             return response.data;
         } catch (error) {
             if (!error.response) {
@@ -67,9 +65,9 @@ const weatherService = {
     // Fetch 5-day forecast data using geographic coordinates
     getForecastByCoords: async (lat, lon) => {
         try {
-            const response = await axios.get(
-                `${BASE_URL}/forecast?lat=${lat}&lon=${lon}&appid=${API_KEY}&units=metric`
-            );
+            const response = await axios.get(PROXY_URL, {
+                params: { endpoint: 'forecast', lat, lon }
+            });
             return response.data;
         } catch (error) {
             if (!error.response) {
@@ -82,24 +80,16 @@ const weatherService = {
 
     // Convenience method to fetch both current weather and forecast in one call
     getWeatherAndForecast: async (city) => {
-        try {
-            const weatherData = await weatherService.getCurrentWeather(city);
-            const forecastData = await weatherService.getForecast(city);
-            return { weatherData, forecastData };
-        } catch (error) {
-            throw error;
-        }
+        const weatherData = await weatherService.getCurrentWeather(city);
+        const forecastData = await weatherService.getForecast(city);
+        return { weatherData, forecastData };
     },
 
     // Convenience method to fetch both current weather and forecast by coordinates
     getWeatherByCoords: async (lat, lon) => {
-        try {
-            const weatherData = await weatherService.getCurrentWeatherByCoords(lat, lon);
-            const forecastData = await weatherService.getForecastByCoords(lat, lon);
-            return { weatherData, forecastData };
-        } catch (error) {
-            throw error;
-        }
+        const weatherData = await weatherService.getCurrentWeatherByCoords(lat, lon);
+        const forecastData = await weatherService.getForecastByCoords(lat, lon);
+        return { weatherData, forecastData };
     }
 };
 

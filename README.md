@@ -59,9 +59,13 @@ The application features an advanced city search system with:
 
 3. Create a .env file in the root directory with your API keys:
    ```
-   VITE_WEATHER_API_KEY=your_openweathermap_api_key
+   OPENWEATHER_API_KEY=your_openweathermap_api_key
    VITE_GEONAMES_USERNAME=your_geonames_username
    ```
+   `OPENWEATHER_API_KEY` is only read on the server (the `api/weather.js`
+   Vercel function in production, the Vite dev-server proxy locally), so it is
+   not bundled into the browser JavaScript. On Vercel, set it under
+   Project Settings > Environment Variables.
 
 4. Start the development server:
    ```

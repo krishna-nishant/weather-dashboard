@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useState } from "react";
 import SearchBar from "./SearchBar";
 import WeatherCard from "./WeatherCard";
 import RecentSearches from "./RecentSearches";
@@ -23,27 +23,11 @@ function WeatherDashboard() {
   // Custom hook for managing search history
   const { searchHistory, addToHistory } = useSearchHistory(5);
 
-  // Check for API key on component mount
-  useEffect(() => {
-    if (!weatherService.isApiKeyAvailable()) {
-      setError(
-        "API key is missing. Please add your OpenWeatherMap API key to the .env file."
-      );
-    }
-  }, []);
-
   /**
    * Fetch weather data for a specific city
    * Updates weather and forecast data, adds city to search history
    */
   const fetchWeather = async (city) => {
-    if (!weatherService.isApiKeyAvailable()) {
-      setError(
-        "API key is missing. Please add your OpenWeatherMap API key to the .env file."
-      );
-      return;
-    }
-
     setLoading(true);
     setError(null);
 
@@ -68,13 +52,6 @@ function WeatherDashboard() {
    * Used when the user uses the "Use My Location" feature
    */
   const fetchWeatherByCoords = async (latitude, longitude) => {
-    if (!weatherService.isApiKeyAvailable()) {
-      setError(
-        "API key is missing. Please add your OpenWeatherMap API key to the .env file."
-      );
-      return;
-    }
-
     setLoading(true);
     setError(null);
 
